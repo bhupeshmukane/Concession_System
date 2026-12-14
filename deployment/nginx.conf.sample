@@ -1,0 +1,90 @@
+# ============================================================
+# Sample Nginx config - Railway Concession System
+#
+# This is a STARTING POINT, not a drop-in file - fill in your actual
+# server_name / paths / cert locations before using it. It documents the
+# reverse-proxy behaviour SecurityConfig / application.properties already
+# assume:
+#   - server.forward-headers-strategy=framework (application.properties)
+#     expects Nginx to send X-Forwarded-Proto / X-Forwarded-For / Host,
+#     which is what lets Spring Security's HSTS header writer correctly
+#     see "this came in over HTTPS" once you terminate TLS here.
+#   - CORS is handled entirely by the Spring app (SecurityConfig) - do NOT
+#     also add CORS headers in Nginx, that just causes duplicate/
+#     conflicting headers.
+# ============================================================
+
+# ---- HTTP: redirect everything to HTTPS once a certificate is in place.
+# Until HTTPS is actually set up (see project status: "HTTPS later"), you
+# can comment this server block out and serve plain HTTP on port 80 instead
+# - just make sure it's LAN-only (college network), never exposed publicly.
+server {
+    listen 80;
+    server_name concession.ternaengg.local;   # <-- replace
+
+    # Uncomment once a certificate exists:
+    # return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name concession.ternaengg.local;   # <-- replace
+
+    ssl_certificate     /etc/nginx/ssl/concession.crt;   # <-- replace
+    ssl_certificate_key /etc/nginx/ssl/concession.key;   # <-- replace
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Compression is also enabled Spring-side (server.compression.*) for
+    # the API's own JSON responses; this handles the static frontend assets.
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    client_max_body_size 12M;   # a little above Spring's 10MB multipart limit
+
+    # ---- React SPA (built `npm run build` output) ----
+    root /var/www/railway-concession-frontend/dist;   # <-- replace
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # ---- Spring Boot API ----
+    location /api/ {
+        proxy_pass http://127.0.0.1:8181;
+
+        # Required so Spring sees the real client IP/protocol - see
+        # server.forward-headers-strategy=framework in application.properties.
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_http_version 1.1;
+        proxy_read_timeout 60s;
+    }
+
+    # ---- Uploaded documents (Aadhar/caste-certificate/previous-pass) ----
+    # Still authenticated/authorized by Spring Security (STAFF/ADMIN only -
+    # see SecurityConfig) even though Nginx is proxying the request; Nginx
+    # is not making this path public, just forwarding it like /api/.
+    location /uploads/ {
+        proxy_pass http://127.0.0.1:8181;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # ---- Actuator: health/info only exist on the Spring side; Nginx just
+    # forwards them like any other API path. Do NOT special-case or expose
+    # additional actuator paths here - they don't exist server-side anyway.
+    location /actuator/ {
+        proxy_pass http://127.0.0.1:8181;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

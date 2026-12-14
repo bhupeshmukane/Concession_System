@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PHASE 1 (FINAL HARDENING) - production logging.
+
+  Two independent log streams:
+   - APP  (logs/application.log)  - normal application logging, everything
+     under com.railway.concessionsystem plus framework logs.
+   - AUDIT (logs/audit.log)       - fed exclusively by AuditService via a
+     dedicated "AUDIT" logger, in addition to (not instead of) the existing
+     audit_log DB table. Having the audit trail in both places means it
+     survives even if the database audit table is ever unavailable, and
+     gives ops a plain-text trail they can tail/ship without a DB query.
+
+  Never log secrets: nothing in this application logs passwords, JWTs, or
+  OTP codes today (OtpService/AuditService/JwtAuthenticationFilter are all
+  explicit about this in their own comments) - this file does not add
+  request/response body logging of any kind, which is the most common way
+  that accidentally happens.
+
+  logging.level.com.railway.concessionsystem in application*.properties
+  still controls the APP logger's level as usual - it is intentionally NOT
+  hardcoded here so APP_LOG_LEVEL keeps working exactly as before.
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+
+    <property name="LOG_DIR" value="${LOG_DIR:-logs}" />
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Application log: rolling by day, capped at 10MB per file, kept for
+         30 days, total disk usage capped at 500MB (oldest files deleted
+         first once the cap is hit). -->
+    <appender name="APP_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/application.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/application.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Audit log: same rotation shape, longer retention (90 days) since
+         audit trails are typically expected to outlive routine app logs. -->
+    <appender name="AUDIT_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/audit.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/audit.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>90</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Dedicated audit logger - additivity is false so audit events go ONLY
+         to audit.log, not also into application.log. AuditService logs here
+         in addition to persisting to the audit_log table. -->
+    <logger name="AUDIT" level="INFO" additivity="false">
+        <appender-ref ref="AUDIT_FILE" />
+        <appender-ref ref="CONSOLE" />
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="APP_FILE" />
+    </root>
+</configuration>

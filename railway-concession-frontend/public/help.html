@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Help Guide – Railway Concession System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    /* TOP HEADER */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f4c5c 100%);
+      color: white;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    .header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .header p {
+      font-size: 14px;
+      color: #bae6fd;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      overflow-x: auto;
+    }
+    .progress-step {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .progress-step .num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+    .progress-step.active .num {
+      background: #0ea5e9;
+      color: white;
+    }
+    .progress-step.active {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .progress-line {
+      width: 28px;
+      height: 2px;
+      background: #e2e8f0;
+      margin: 0 4px;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    /* MAIN CONTENT */
+    .container {
+      max-width: 780px;
+      margin: 32px auto;
+      padding: 0 16px 60px;
+    }
+
+    /* STEP CARD */
+    .step-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .step-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .step-body {
+      padding: 20px 24px;
+    }
+
+    /* SCREENSHOT PLACEHOLDER */
+    .screenshot {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      margin: 14px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .screenshot img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+    .screenshot-label {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 10px;
+      padding: 5px 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* INFO BOXES */
+    .info-box {
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .info-box.blue {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+    .info-box.yellow {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    .info-box.green {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+    .info-box.red {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .info-box .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* STEPS LIST */
+    .steps-list {
+      list-style: none;
+      margin: 10px 0;
+    }
+    .steps-list li {
+      display: flex;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      align-items: flex-start;
+    }
+    .steps-list li:last-child { border-bottom: none; }
+    .steps-list li .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* STATUS TRACKER */
+    .status-track {
+      display: flex;
+      justify-content: space-between;
+      margin: 16px 0;
+      position: relative;
+    }
+    .status-track::before {
+      content: '';
+      position: absolute;
+      top: 13px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: #e2e8f0;
+      z-index: 0;
+    }
+    .status-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+    .status-item .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #e2e8f0;
+    }
+    .status-item.done .circle {
+      background: #0ea5e9;
+      color: white;
+      border-color: #0ea5e9;
+    }
+    .status-item.active .circle {
+      background: white;
+      color: #0ea5e9;
+      border-color: #0ea5e9;
+    }
+    .status-item .label {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      font-weight: 500;
+    }
+    .status-item.done .label { color: #0284c7; font-weight: 600; }
+
+    /* ELIGIBILITY TABLE */
+    .elig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    .elig-table th {
+      background: #f8fafc;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .elig-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #374151;
+    }
+    .elig-table tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag.green { background: #dcfce7; color: #166534; }
+    .tag.red { background: #fee2e2; color: #991b1b; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+      background: white;
+      margin-top: 32px;
+    }
+    .footer a { color: #0ea5e9; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Student Guide</div>
+    <h1>Railway Concession System</h1>
+    <p>Step-by-step guide to login, apply for concession, and track your application status.</p>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar">
+    <div class="progress-step active"><div class="num">1</div> Login</div>
+    <div class="progress-line"></div>
+    <div class="progress-step active"><div class="num">2</div> Verify OTP</div>
+    <div class="progress-line"></div>
+    <div class="progress-step active"><div class="num">3</div> Dashboard</div>
+    <div class="progress-line"></div>
+    <div class="progress-step active"><div class="num">4</div> Apply</div>
+    <div class="progress-line"></div>
+    <div class="progress-step active"><div class="num">5</div> Track Status</div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+
+    <!-- STEP 1: LOGIN -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div>
+          <div class="step-title">Login to Your Account</div>
+          <div class="step-subtitle">Use your Student ID and Date of Birth</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <ul class="steps-list">
+          <li><div class="dot">1</div> Open the Railway Concession System website.</li>
+          <li><div class="dot">2</div> You will see the login page with two tabs — <strong>Student Login</strong> and Staff Login. Make sure <strong>Student Login</strong> is selected.</li>
+          <li><div class="dot">3</div> Enter your <strong>Student ID</strong> (example: TU4F2222016) — this is given to you by your college.</li>
+          <li><div class="dot">4</div> Enter your <strong>Date of Birth</strong> in DD-MM-YYYY format.</li>
+          <li><div class="dot">5</div> Click the <strong>"Continue with OTP"</strong> button.</li>
+        </ul>
+
+        <div class="screenshot">
+          <div class="screenshot-label">📸 Screenshot — Login Page</div>
+          <img src="screenshots/login.png" alt="Login Page Screenshot" onerror="this.parentElement.style.padding='40px 20px'; this.parentElement.style.textAlign='center'; this.parentElement.innerHTML='<div class=\'screenshot-label\'>📸 Screenshot — Login Page</div><p style=\'color:#94a3b8; font-size:13px; padding:20px\'>Add your login page screenshot here.<br>Save it as <strong>screenshots/login.png</strong></p>'"/>
+        </div>
+
+        <div class="info-box blue">
+          <div class="icon">ℹ️</div>
+          <div>Your Student ID is provided by your college. If you don't know it, contact your college office or HOD.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: OTP -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div>
+          <div class="step-title">Verify OTP</div>
+          <div class="step-subtitle">A 6-digit OTP is sent to your registered email</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <ul class="steps-list">
+          <li><div class="dot">1</div> After clicking "Continue with OTP", you will be taken to the OTP verification page.</li>
+          <li><div class="dot">2</div> Check your <strong>registered email inbox</strong> for a 6-digit OTP code.</li>
+          <li><div class="dot">3</div> Enter the 6-digit OTP in the input field.</li>
+          <li><div class="dot">4</div> Click <strong>"Verify OTP"</strong> to login.</li>
+        </ul>
+
+        <div class="screenshot">
+          <div class="screenshot-label">📸 Screenshot — OTP Verification Page</div>
+          <img src="screenshots/otp.png" alt="OTP Page Screenshot" onerror="this.parentElement.style.padding='40px 20px'; this.parentElement.style.textAlign='center'; this.parentElement.innerHTML='<div class=\'screenshot-label\'>📸 Screenshot — OTP Verification Page</div><p style=\'color:#94a3b8; font-size:13px; padding:20px\'>Add your OTP page screenshot here.<br>Save it as <strong>screenshots/otp.png</strong></p>'"/>
+        </div>
+
+        <div class="info-box yellow">
+          <div class="icon">⚠️</div>
+          <div>OTP expires in a few minutes. If you don't receive it, check your <strong>Spam/Junk</strong> folder. Make sure your registered email is correct.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: DASHBOARD & ELIGIBILITY -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-number">3</div>
+        <div>
+          <div class="step-title">Your Dashboard — Check Eligibility</div>
+          <div class="step-subtitle">See your concession status and whether you can apply</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <p style="font-size:14px; color:#475569; margin-bottom:12px;">After login, you will land on your <strong>Student Dashboard</strong>. This page shows you 3 important things:</p>
+
+        <ul class="steps-list">
+          <li><div class="dot">1</div> <div><strong>Total Applications</strong> — how many applications you have submitted so far.</div></li>
+          <li><div class="dot">2</div> <div><strong>Active Concession</strong> — shows <span style="color:#16a34a; font-weight:700;">Yes</span> if you currently have an active concession pass, or <span style="color:#dc2626; font-weight:700;">No</span> if not.</div></li>
+          <li><div class="dot">3</div> <div><strong>Remaining Days</strong> — how many days are left in your current concession pass.</div></li>
+        </ul>
+
+        <div class="screenshot">
+          <div class="screenshot-label">📸 Screenshot — Student Dashboard</div>
+          <img src="screenshots/dashboard.png" alt="Dashboard Screenshot" onerror="this.parentElement.style.padding='40px 20px'; this.parentElement.style.textAlign='center'; this.parentElement.innerHTML='<div class=\'screenshot-label\'>📸 Screenshot — Student Dashboard</div><p style=\'color:#94a3b8; font-size:13px; padding:20px\'>Add your dashboard screenshot here.<br>Save it as <strong>screenshots/dashboard.png</strong></p>'"/>
+        </div>
+
+        <p style="font-size:14px; font-weight:600; color:#0f172a; margin: 16px 0 8px;">Am I Eligible to Apply?</p>
+
+        <table class="elig-table">
+          <thead>
+            <tr>
+              <th>Your Situation</th>
+              <th>Apply Button</th>
+              <th>What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>No active concession, no pending application</td>
+              <td><span class="tag green">✅ Apply Now</span></td>
+              <td>You can apply for a new concession</td>
+            </tr>
+            <tr>
+              <td>You have a pending application under review</td>
+              <td><span class="tag red">Not Eligible</span></td>
+              <td>Wait for staff to approve your current application</td>
+            </tr>
+            <tr>
+              <td>You have an active concession (not expired)</td>
+              <td><span class="tag red">Not Eligible</span></td>
+              <td>Wait until your current pass expires, then reapply</td>
+            </tr>
+            <tr>
+              <td>Your concession was rejected</td>
+              <td><span class="tag green">✅ Apply Now</span></td>
+              <td>You can reapply after rejection</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="info-box yellow">
+          <div class="icon">⚠️</div>
+          <div>If you see <strong>"You already have a pending application under review"</strong> message on the dashboard, you cannot apply again until it is processed by staff.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: NEW APPLICATION -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-number">4</div>
+        <div>
+          <div class="step-title">Fill the New Application Form</div>
+          <div class="step-subtitle">Fill all required details carefully</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <p style="font-size:14px; color:#475569; margin-bottom:12px;">Click <strong>"New Application"</strong> button from the Dashboard or My Applications page. A form will open. Fill in the following:</p>
+
+        <ul class="steps-list">
+          <li><div class="dot">1</div> <div><strong>Student Name & Date of Birth</strong> — These are pre-filled automatically from your account.</div></li>
+          <li><div class="dot">2</div> <div><strong>Category</strong> — Select your student category (e.g., General, SC, ST, OBC, etc.).</div></li>
+          <li><div class="dot">3</div> <div><strong>Concession Type</strong> — Select Monthly or other available type.</div></li>
+          <li><div class="dot">4</div> <div><strong>Concession Class</strong> — Select the train class (e.g., First Class, Second Class).</div></li>
+          <li><div class="dot">5</div> <div><strong>Upload Aadhaar Card</strong> — Upload a clear photo or PDF of your Aadhaar card as address proof. Allowed: JPG, JPEG, PNG, PDF.</div></li>
+          <li><div class="dot">6</div> <div><strong>Other Document (Optional)</strong> — Any additional document if needed. Allowed: JPG, JPEG, PNG.</div></li>
+          <li><div class="dot">7</div> <div><strong>Gender</strong> — Select Male, Female or LGBTQ.</div></li>
+          <li><div class="dot">8</div> <div><strong>From Station & To Station</strong> — Enter the station names of your daily travel route.</div></li>
+          <li><div class="dot">9</div> <div><strong>Previous Certificate Number</strong> — Enter your last concession certificate number. <span style="color:#0284c7; font-weight:600;">If you are a first-time applicant (fresher), enter <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">FRESH</code> or <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">NO</code>.</span></div></li>
+          <li><div class="dot">10</div> <div><strong>Address</strong> — Enter your current residential address.</div></li>
+          <li><div class="dot">11</div> <div><strong>Previous Ticket Number</strong> — Enter your last ticket/pass number. <span style="color:#0284c7; font-weight:600;">First-time applicants enter <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">FRESH</code> or <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">NO</code>.</span></div></li>
+          <li><div class="dot">12</div> <div>Click <strong>"Submit Application"</strong> blue button at the bottom.</div></li>
+        </ul>
+
+        <div class="screenshot">
+          <div class="screenshot-label">📸 Screenshot — New Application Form (Part 1)</div>
+          <img src="screenshots/form1.png" alt="Form Part 1" onerror="this.parentElement.style.padding='40px 20px'; this.parentElement.style.textAlign='center'; this.parentElement.innerHTML='<div class=\'screenshot-label\'>📸 Screenshot — New Application Form (Part 1)</div><p style=\'color:#94a3b8; font-size:13px; padding:20px\'>Add your form screenshot here.<br>Save it as <strong>screenshots/form1.png</strong></p>'"/>
+        </div>
+
+        <div class="screenshot">
+          <div class="screenshot-label">📸 Screenshot — New Application Form (Part 2 — Submit)</div>
+          <img src="screenshots/form2.png" alt="Form Part 2" onerror="this.parentElement.style.padding='40px 20px'; this.parentElement.style.textAlign='center'; this.parentElement.innerHTML='<div class=\'screenshot-label\'>📸 Screenshot — New Application Form (Part 2)</div><p style=\'color:#94a3b8; font-size:13px; padding:20px\'>Add your form screenshot here.<br>Save it as <strong>screenshots/form2.png</strong></p>'"/>
+        </div>
+
+        <div class="info-box green">
+          <div class="icon">✅</div>
+          <div><strong>First time applying?</strong> For "Previous Certificate Number" and "Previous Ticket Number" fields, just type <strong>FRESH</strong> or <strong>NO</strong>. You don't need any previous details.</div>
+        </div>
+
+        <div class="info-box red">
+          <div class="icon">❌</div>
+          <div>Make sure all fields marked with <strong>*</strong> (asterisk) are filled. The form will not submit if any required field is empty.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: TRACK STATUS -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-number">5</div>
+        <div>
+          <div class="step-title">Track Your Application Status</div>
+          <div class="step-subtitle">See where your application stands in the process</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <p style="font-size:14px; color:#475569; margin-bottom:12px;">Go to <strong>"My Applications"</strong> from the left sidebar to see all your submitted applications and their current status.</p>
+
+        <p style="font-size:13px; font-weight:600; color:#0f172a; margin-bottom:10px;">Application goes through 4 stages:</p>
+
+        <div class="status-track">
+          <div class="status-item done">
+            <div class="circle">1</div>
+            <div class="label">Submitted</div>
+          </div>
+          <div class="status-item done">
+            <div class="circle">2</div>
+            <div class="label">Under Review</div>
+          </div>
+          <div class="status-item active">
+            <div class="circle">3</div>
+            <div class="label">Approved</div>
+          </div>
+          <div class="status-item">
+            <div class="circle">4</div>
+            <div class="label">Awaiting Issue</div>
+          </div>
+        </div>
+
+        <ul class="steps-list" style="margin-top:16px;">
+          <li><div class="dot">1</div> <div><strong>Submitted</strong> — Your application has been received by the system.</div></li>
+          <li><div class="dot">2</div> <div><strong>Under Review / PENDING</strong> — Staff is reviewing your application. Please wait.</div></li>
+          <li><div class="dot">3</div> <div><strong>Approved</strong> — Your application is approved by staff. Pass will be issued soon.</div></li>
+          <li><div class="dot">4</div> <div><strong>Awaiting Issue / ISSUED</strong> — Your concession pass has been issued. You will be notified.</div></li>
+        </ul>
+
+        <div class="screenshot">
+          <div class="screenshot-label">📸 Screenshot — My Applications Page</div>
+          <img src="screenshots/applications.png" alt="Applications Page Screenshot" onerror="this.parentElement.style.padding='40px 20px'; this.parentElement.style.textAlign='center'; this.parentElement.innerHTML='<div class=\'screenshot-label\'>📸 Screenshot — My Applications Page</div><p style=\'color:#94a3b8; font-size:13px; padding:20px\'>Add your applications page screenshot here.<br>Save it as <strong>screenshots/applications.png</strong></p>'"/>
+        </div>
+
+        <div class="info-box blue">
+          <div class="icon">ℹ️</div>
+          <div>If your application is <strong>REJECTED</strong>, you will see a <strong>"Reapply"</strong> button next to that application. Click it to submit a new application.</div>
+        </div>
+
+        <div class="info-box green">
+          <div class="icon">✅</div>
+          <div>Once your pass is <strong>ISSUED</strong>, your Dashboard will show <strong>Active Concession: Yes</strong> and display the remaining days of your pass.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEED HELP -->
+    <div class="step-card" style="border-color: #bfdbfe; background: #eff6ff;">
+      <div class="step-body" style="text-align:center; padding: 28px;">
+        <div style="font-size: 28px; margin-bottom:10px;">🎓</div>
+        <div style="font-size:16px; font-weight:700; color:#1e40af; margin-bottom:6px;">Still have questions?</div>
+        <div style="font-size:13px; color:#3b82f6;">Contact your college office or reach out to the system administrator for further help.</div>
+        <div style="margin-top:16px; font-size:12px; color:#93c5fd;">
+          Built by <a href="https://nexarya.in" target="_blank" style="color:#0ea5e9; font-weight:600;">nexarya.in</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Railway Concession System &nbsp;·&nbsp; Student Help Guide &nbsp;·&nbsp;
+    Built by <a href="https://nexarya.in" target="_blank">nexarya.in</a>
+  </div>
+
+</body>
+</html>
