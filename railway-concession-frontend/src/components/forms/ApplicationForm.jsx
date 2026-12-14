@@ -42,7 +42,11 @@ const ApplicationForm = ({ onSuccess, editData }) => {
         routeTo: editData.routeTo || '',
         category: editData.category || '',
         previousCertificateNo: editData.previousCertificateNo || '',
-        concessionType: editData.concessionType || 'MONTHLY'
+        concessionType: editData.concessionType || 'MONTHLY',
+        gender: editData.gender || '',
+        address: editData.address || '',
+        previousTicketNo: editData.previousTicketNo || '',
+        concessionClass: editData.concessionClass || ''
       });
     }
   }, [editData]);

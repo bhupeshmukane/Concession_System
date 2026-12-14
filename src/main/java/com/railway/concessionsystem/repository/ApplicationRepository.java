@@ -41,6 +41,11 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
             String concessionType
     );
 
+    List<Application> findByStudent_IdAndStatusInOrderByIssueDateDesc(
+            String studentId,
+            List<ApplicationStatus> statuses
+    );
+
     // ===============================
     // STATUS QUERIES
     // ===============================

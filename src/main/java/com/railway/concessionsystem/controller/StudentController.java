@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.railway.concessionsystem.security.ApplicationAccessGuard;
+import com.railway.concessionsystem.security.DepartmentResolver;
 import com.railway.concessionsystem.service.StudentCsvService;
 
 import com.railway.concessionsystem.service.AuditService;
@@ -64,7 +65,8 @@ public class StudentController {
         Staff staff = staffRepository.findByEmail(staffEmail)
                 .orElseThrow(() -> new RuntimeException("Unauthorized"));
 
-        return studentRepository.findByDepartment(staff.getDepartment()).stream()
+        List<String> allowedDepartments = DepartmentResolver.resolveAllowedDepartments(staff.getDepartment());
+        return studentRepository.findByDepartmentInUpper(allowedDepartments).stream()
                 .map(this::toStudentSummary)
                 .collect(Collectors.toList());
     }
@@ -72,6 +74,68 @@ public class StudentController {
     // ==============================
     // GET STUDENT BY ID
     // ==============================
+    @PostMapping
+    public ResponseEntity<?> createStudent(@RequestBody Student studentRequest, Authentication authentication) {
+        String id = studentRequest.getId() != null ? studentRequest.getId().trim() : "";
+        String name = studentRequest.getName() != null ? studentRequest.getName().trim() : "";
+        String email = studentRequest.getEmail() != null ? studentRequest.getEmail().trim() : "";
+        String department = studentRequest.getDepartment() != null ? studentRequest.getDepartment().trim() : "";
+        String year = studentRequest.getYear() != null ? studentRequest.getYear().trim() : "";
+
+        if (id.isEmpty() || name.isEmpty() || email.isEmpty() || department.isEmpty() || year.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "ID, name, email, department, and year are required"));
+        }
+
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (!isAdmin) {
+            Staff staff = staffRepository.findByEmail(authentication.getName())
+                    .orElseThrow(() -> new RuntimeException("Unauthorized"));
+            if (!DepartmentResolver.isSameCohort(staff.getDepartment(), department)) {
+                return ResponseEntity.status(403)
+                        .body(Map.of("error", "Cannot create student outside your department"));
+            }
+        }
+
+        if (studentRepository.existsById(id)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Student with this ID already exists"));
+        }
+
+        if (studentRepository.existsByEmail(email)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Student with this email already exists"));
+        }
+
+        Student student = new Student();
+        student.setId(id);
+        student.setName(name);
+        student.setEmail(email);
+        student.setDepartment(department);
+        student.setYear(year);
+        student.setDob(studentRequest.getDob());
+        student.setGender(studentRequest.getGender());
+        student.setCategory(studentRequest.getCategory());
+        student.setPhone(studentRequest.getPhone());
+        student.setHomeStation(studentRequest.getHomeStation());
+        student.setCollegeStation(studentRequest.getCollegeStation());
+        student.setIsActive(studentRequest.getIsActive() != null ? studentRequest.getIsActive() : true);
+        student.setIsDropYear(studentRequest.getIsDropYear() != null ? studentRequest.getIsDropYear() : false);
+
+        Student saved = studentRepository.save(student);
+
+        auditService.log(
+                "STUDENT_CREATED",
+                "STAFF",
+                "STUDENT",
+                saved.getId(),
+                "Student created in department " + saved.getDepartment()
+        );
+
+        return ResponseEntity.ok(toStudentSummary(saved));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<?> getStudentById(@PathVariable String id, Authentication authentication) {
         accessGuard.assertCanAccessStudentRecords(authentication, id);

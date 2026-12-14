@@ -109,7 +109,7 @@ public class ApplicationAccessGuard {
     }
 
     private boolean sameDepartment(String a, String b) {
-        return a != null && a.equalsIgnoreCase(b);
+        return DepartmentResolver.isSameCohort(a, b);
     }
 
     private String primaryRole(Authentication authentication) {

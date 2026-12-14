@@ -194,7 +194,7 @@ const ReportsPage = () => {
                 onClick={handleGenerateReport}
                 className="w-full bg-slate-900 text-white hover:bg-slate-700"
               >
-                Export Applications CSV
+                Export Applications Excel
               </Button>
               
               <div className="text-center">

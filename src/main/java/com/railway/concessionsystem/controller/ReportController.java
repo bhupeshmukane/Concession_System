@@ -5,6 +5,7 @@ import com.railway.concessionsystem.model.ApplicationStatus;
 import com.railway.concessionsystem.model.Staff;
 import com.railway.concessionsystem.repository.ApplicationRepository;
 import com.railway.concessionsystem.repository.StaffRepository;
+import com.railway.concessionsystem.security.DepartmentResolver;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -50,15 +51,7 @@ public class ReportController {
                 .orElseThrow(() -> new RuntimeException("Staff not found"));
 
         // 3️⃣ Allowed departments
-        List<String> allowedDepartments;
-
-        if ("IT".equalsIgnoreCase(staff.getDepartment())) {
-            allowedDepartments = List.of("FEIT", "SEIT", "TEIT", "BEIT");
-        } else if ("MECH".equalsIgnoreCase(staff.getDepartment())) {
-            allowedDepartments = List.of("FEMECH", "SEMECH", "TEMECH", "BEMECH");
-        } else {
-            throw new RuntimeException("Unsupported staff department");
-        }
+        List<String> allowedDepartments = getAllowedDepartments(staff);
 
         // 4️⃣ Fetch ONLY ISSUED applications
         List<Application> applications =
@@ -375,15 +368,7 @@ sheet.createRow(5);
 }
 
 private List<String> getAllowedDepartments(Staff staff) {
-    if ("IT".equalsIgnoreCase(staff.getDepartment())) {
-        return List.of("FEIT", "SEIT", "TEIT", "BEIT");
-    }
-
-    if ("MECH".equalsIgnoreCase(staff.getDepartment())) {
-        return List.of("FEMECH", "SEMECH", "TEMECH", "BEMECH");
-    }
-
-    throw new RuntimeException("Unsupported staff department");
+    return DepartmentResolver.resolveAllowedDepartments(staff.getDepartment());
 }
 
 private boolean isReportableApplication(Application app) {

@@ -15,6 +15,18 @@ const studentService = {
   },
 
   // ===============================
+  // Create Single Student
+  // ===============================
+  createStudent: async (studentData) => {
+    try {
+      const response = await api.post('/students', studentData);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || error.response?.data?.error || 'Failed to create student');
+    }
+  },
+
+  // ===============================
   // Toggle Active / Inactive
   // ===============================
   toggleStudentStatus: async (id) => {
@@ -23,6 +35,18 @@ const studentService = {
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || error.response?.data?.error || 'Failed to update status');
+    }
+  },
+
+  // ===============================
+  // Toggle Drop Year
+  // ===============================
+  toggleDropYear: async (id) => {
+    try {
+      const response = await api.put(`/students/${id}/toggle-drop-year`);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || error.response?.data?.error || 'Failed to update drop year');
     }
   },
 

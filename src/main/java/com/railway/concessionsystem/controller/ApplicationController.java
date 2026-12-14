@@ -5,6 +5,7 @@ import com.railway.concessionsystem.model.ApplicationStatus;
 import com.railway.concessionsystem.model.CertificateHistory;
 import com.railway.concessionsystem.model.Staff;
 import com.railway.concessionsystem.security.ApplicationAccessGuard;
+import com.railway.concessionsystem.security.DepartmentResolver;
 import com.railway.concessionsystem.service.ApplicationService;
 import com.railway.concessionsystem.repository.ApplicationRepository;
 import com.railway.concessionsystem.repository.StaffRepository;
@@ -284,7 +285,8 @@ public class ApplicationController {
                 .orElseThrow(() -> new RuntimeException("Staff not found"));
 
         List<Application> applications =
-                applicationService.getApplicationsForMultipleDepartments(List.of(staff.getDepartment()));
+                applicationService.getApplicationsForMultipleDepartments(
+                        DepartmentResolver.resolveAllowedDepartments(staff.getDepartment()));
 
         long pending = applications.stream()
                 .filter(app -> app.getStatus() == ApplicationStatus.PENDING)
@@ -321,7 +323,7 @@ public class ApplicationController {
             Staff staff = staffRepository.findByEmail(authentication.getName())
                     .orElseThrow(() -> new RuntimeException("Staff not found"));
 
-            List<String> allowedDepartments = List.of(staff.getDepartment());
+            List<String> allowedDepartments = DepartmentResolver.resolveAllowedDepartments(staff.getDepartment());
 
             List<Application> applications =
                     applicationService.getApplicationsForMultipleDepartments(allowedDepartments);
@@ -382,7 +384,7 @@ public ResponseEntity<?> getApplicationValidity(@PathVariable Long id, Authentic
         Staff staff = staffRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new RuntimeException("Staff not found"));
 
-        List<String> allowedDepartments = List.of(staff.getDepartment());
+        List<String> allowedDepartments = DepartmentResolver.resolveAllowedDepartments(staff.getDepartment());
 
         List<Application> applications =
                 applicationService.getApplicationsForMultipleDepartments(allowedDepartments);
@@ -423,8 +425,10 @@ public ResponseEntity<?> getApplicationValidity(@PathVariable Long id, Authentic
     public List<Application> getPreviousPasses(
         @PathVariable String studentID, Authentication authentication) {
         accessGuard.assertCanAccessStudentRecords(authentication, studentID);
-        return applicationRepository
-        .findByStudent_IdAndConcessionType(studentID, "PASS");
+        return applicationRepository.findByStudent_IdAndStatusInOrderByIssueDateDesc(
+                studentID,
+                List.of(ApplicationStatus.ISSUED, ApplicationStatus.EXPIRED)
+        );
     }   
  
     // ==========================
